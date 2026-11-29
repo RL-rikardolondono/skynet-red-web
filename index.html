@@ -4077,6 +4077,78 @@ if(_construir58)construir=function(k,x,y){const r=_construir58.apply(this,argume
 function ciuDibujosCapa(){document.querySelectorAll('#capa .tEd').forEach(bt=>{const m=(bt.getAttribute('onclick')||'').match(/construir\('(\w+)'/);const ee=bt.querySelector('.ee');if(m&&ee&&!ee.querySelector('img'))ee.innerHTML='<img src="'+SPR[CIU_MAP[m[1]]||m[1]]+'" alt="" style="width:54px;height:48px;object-fit:contain">'})}
 const _lote58=lote;lote=function(){const r=_lote58.apply(this,arguments);try{ciuDibujosCapa()}catch(e){}return r};
 
+/* ===== v59: Solicitudes de mensajes (como Instagram/Messenger) =====
+   Quien no se sigue mutuamente puede enviar UN solo mensaje: llega como solicitud.
+   Quien la recibe decide: Aceptar (se escriben, sin ser amigos), Bloquear (no puede escribirle más,
+   pero sí ver su perfil e historias) o Eliminar (deja de verlo todo, como si no existiera). */
+function mutuos59(a,b){const A=S.U[a],B=S.U[b];return !!(A&&B&&(A.seg||[]).includes(b)&&(B.seg||[]).includes(a))}
+function otro59(c){return c.a===S.me?c.b:c.a}
+function estSol(c){if(!c||c.grupo||!c.sol)return 'ok';const e=c.sol.est||'pend';if(e==='pend'&&mutuos59(c.a,c.b))return 'ok';return e}
+function solRecibida(c){return !!(c&&c.sol&&c.sol.de!==S.me&&estSol(c)!=='ok')}
+function solEnviada(c){return !!(c&&c.sol&&c.sol.de===S.me&&estSol(c)!=='ok')}
+function puedeSolicitar(id){const o=S.U[id];if(!o||id===S.me||o.borrarEl||bloqueo(S.me,id))return false;
+ if(pref(o).quien==='nadie')return false;if(typeof ocultoPara==='function'&&ocultoPara(o))return false;return true}
+
+const _abrirChat59=abrirChat;
+abrirChat=function(id){const ex=S.M.find(m=>!m.grupo&&((m.a===S.me&&m.b===id)||(m.b===S.me&&m.a===id)));
+ if(ex||puedeEscribir(id))return _abrirChat59.apply(this,arguments);
+ if(!puedeSolicitar(id))return toast('Esta persona no está recibiendo mensajes.');
+ const c={id:uid(),a:S.me,b:id,msgs:[],sol:{de:S.me,est:'pend',f:ahora()}};S.M.unshift(c);S.chatSel=c.id;cerrarModal();ir('mensajes',true)};
+
+const _mandar59=mandarMsj;
+mandarMsj=function(m){const c=chatActual();
+ if(c&&solRecibida(c)){toast('Acepta la solicitud para poder responder.');return false}
+ if(c&&solEnviada(c)){if(c.msgs.some(x=>x.de===S.me&&!x.sis)){toast('Ya enviaste tu mensaje. Podrás escribir más cuando acepte tu solicitud.');return false}
+  const n0=notif;notif=function(p,t,ir){if(ir==='mensajes')t='✉️ '+yo().nombre+' te envió una solicitud de mensaje.';return n0(p,t,ir)};
+  try{const r=_mandar59.apply(this,arguments);if(r)setTimeout(()=>{try{render()}catch(e){}},0);return r}finally{notif=n0}}
+ return _mandar59.apply(this,arguments)};
+
+function aceptarSol(cid){const c=S.M.find(x=>x.id===cid);if(!c)return;c.sol.est='ok';c.sol.fr=ahora();guardarS();render();toast('Aceptaste. Ya pueden escribirse.')}
+function bloquearSol(cid){const c=S.M.find(x=>x.id===cid);if(!c)return;const o=U(otro59(c));
+ modal('<h2>¿Bloquear a '+esc(o.nombre)+'?</h2><p>No podrá escribirte ni llamarte. Sí podrá ver tu perfil y tus historias. No le avisamos.</p><div class="fila"><button class="btn rojo" onclick="bloquearSolYa(\''+cid+'\')">Bloquear</button><button class="btn sec" onclick="cerrarModal()">Cancelar</button></div>')}
+function bloquearSolYa(cid){const c=S.M.find(x=>x.id===cid);if(!c)return;c.sol.est='bloq';c.bloq=[...new Set([...(c.bloq||[]),S.me])];S.chatSel=null;guardarS();cerrarModal();render();toast('Bloqueado. Ya no puede escribirte.')}
+function desbloquearSol(cid){const c=S.M.find(x=>x.id===cid);if(!c)return;c.sol.est='pend';c.bloq=(c.bloq||[]).filter(x=>x!==S.me);guardarS();render();toast('Desbloqueado. La solicitud vuelve a estar pendiente.')}
+function eliminarSol(cid){const c=S.M.find(x=>x.id===cid);if(!c)return;const o=U(otro59(c));
+ modal('<h2>¿Eliminar a '+esc(o.nombre)+'?</h2><p>Dejará de ver tu perfil, tus publicaciones y tus historias, y no podrá escribirte: para esa persona será como si no existieras. No le avisamos.</p><div class="fila"><button class="btn rojo" onclick="eliminarSolYa(\''+cid+'\')">Eliminar</button><button class="btn sec" onclick="cerrarModal()">Cancelar</button></div>')}
+function eliminarSolYa(cid){const c=S.M.find(x=>x.id===cid);if(!c)return;const id=otro59(c),u=yo(),o=U(id);
+ u.bloq=[...new Set([...(u.bloq||[]),id])];u.seg=(u.seg||[]).filter(x=>x!==id);u.segs=(u.segs||[]).filter(x=>x!==id);o.seg=(o.seg||[]).filter(x=>x!==u.id);o.segs=(o.segs||[]).filter(x=>x!==u.id);
+ S.M=S.M.filter(x=>x.id!==cid);S.chatSel=null;bit(u.nombre+' eliminó una solicitud de mensaje');guardarS();cerrarModal();render();toast('Listo. Para esa persona ya no existes en la red.')}
+
+/* Lista: las solicitudes no se mezclan con las conversaciones */
+const _lista59=listaChats;
+listaChats=function(){if(S.verSol)return vSolicitudes();const todo=S.M,rec=todo.filter(c=>solRecibida(c)&&estSol(c)==='pend');
+ S.M=todo.filter(c=>!solRecibida(c));let h;try{h=_lista59.apply(this,arguments)}finally{S.M=todo}
+ h=h.replace('Puedes escribirles a personas que se siguen mutuamente contigo, y a instituciones y empresas. Así se evitan los mensajes de desconocidos.','Si no se siguen mutuamente, tu primer mensaje llega como solicitud: puedes enviar uno solo hasta que la acepten.');
+ const b='<button class="tarjCom solBtn" onclick="S.verSol=true;render()"><div class="avg" style="width:50px;height:50px;font-size:24px">✉️</div><div style="flex:1"><b>Solicitudes de mensajes</b><span class="suave peq" style="display:block">'+(rec.length?rec.length+' por revisar':'Ninguna pendiente')+'</span></div>'+(rec.length?'<span class="solN">'+rec.length+'</span>':'')+'</button>';
+ const k=h.indexOf('</div></div>');return k>0?h.slice(0,k+12)+b+h.slice(k+12):b+h};
+function vSolicitudes(){const rec=S.M.filter(c=>solRecibida(c)),pend=rec.filter(c=>estSol(c)==='pend'),bl=rec.filter(c=>estSol(c)==='bloq');
+ const fila=c=>{const o=U(otro59(c)),u=c.msgs[c.msgs.length-1];return '<button class="tarjCom" onclick="S.chatSel=\''+c.id+'\';render()">'+avatar(o,50)+'<div style="flex:1;min-width:0"><b>'+esc(o.nombre)+'</b>'+verif(o)+'<span class="suave peq" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(!u?'Sin mensajes':u.voz?'🎤 Nota de voz':u.snap?'📸 Foto':u.sticker?'😀 Sticker':(u.t||''))+'</span></div><span class="suave peq">'+(u?hace(u.f):'')+'</span></button>'};
+ return '<div class="cab"><div class="fila" style="padding:8px 12px"><button class="ib" aria-label="Volver" onclick="S.verSol=false;render()">'+ic('atras')+'</button><h1 style="flex:1;font-size:22px">Solicitudes de mensajes</h1></div></div>'+
+  '<div class="seccion"><div class="aviso az peq">Son mensajes de personas que no se siguen mutuamente contigo. No saben si los leíste hasta que aceptes.</div></div>'+
+  (pend.map(fila).join('')||'<div class="vacio"><h3>Sin solicitudes</h3><p>Cuando alguien que no conoces te escriba, su mensaje llegará aquí.</p></div>')+
+  (bl.length?'<div class="seccion"><h3 style="margin:8px 0">Bloqueadas</h3>'+bl.map(c=>{const o=U(otro59(c));return '<div class="fil">'+avatar(o,40)+'<div class="t"><b>'+esc(o.nombre)+'</b><span>@'+esc(o.u)+'</span></div><button class="btn sec chico" onclick="desbloquearSol(\''+c.id+'\')">Desbloquear</button></div>'}).join('')+'</div>':'')}
+
+/* Dentro del chat: panel de decisión o aviso de espera en lugar de la caja de escribir */
+const _vMens59=vMensajes;
+vMensajes=function(){if(S.chatSel){const c=S.M.find(x=>x.id===S.chatSel);if(c&&solRecibida(c)&&estSol(c)==='bloq'){S.chatSel=null}}return _vMens59.apply(this,arguments)};
+function panelSol(c){const o=U(otro59(c));
+ if(solRecibida(c))return '<div class="solPanel">'+avatar(o,64)+'<b class="solNom">'+esc(o.nombre)+verif(o)+'</b><button class="btn sec chico" onclick="verPerfil(\''+o.id+'\')">Ver perfil</button>'+
+  '<p class="suave peq">Si aceptas, '+esc(o.nombre)+' podrá escribirte y verá cuándo leíste los mensajes. No por eso serán amigos.</p>'+
+  '<div class="solBot"><button class="btn sec solRojo" onclick="bloquearSol(\''+c.id+'\')">Bloquear</button><button class="btn sec solRojo" onclick="eliminarSol(\''+c.id+'\')">Eliminar</button><button class="btn" onclick="aceptarSol(\''+c.id+'\')">Aceptar</button></div></div>';
+ const ya=c.msgs.some(x=>x.de===S.me&&!x.sis);
+ return ya?'<div class="solPanel"><p class="suave peq" style="margin:0">✉️ Solicitud enviada. Podrás escribir más cuando '+esc(o.nombre)+' la acepte.</p></div>':null}
+(function(){const r0=render;render=function(){const x=r0.apply(this,arguments);try{
+ if(S.vista==='mensajes'&&S.chatSel){const c=S.M.find(z=>z.id===S.chatSel);if(c&&!c.grupo&&c.sol&&estSol(c)!=='ok'){
+  const esc0=document.querySelector('.chat .escribir'),rap=document.querySelector('.chat .rapidas'),p=panelSol(c);
+  if(p&&esc0){if(rap)rap.remove();const d=document.createElement('div');d.innerHTML=p;esc0.replaceWith(d.firstChild)}
+  else if(esc0&&!esc0.previousElementSibling?.classList?.contains('solNota')){const n=document.createElement('div');n.className='solNota aviso az peq';n.style.margin='6px 10px';n.textContent='Es una solicitud: puedes enviar un solo mensaje hasta que '+U(otro59(c)).nombre+' la acepte.';esc0.before(n)}}}
+ if(S.vista!=='mensajes')S.verSol=false}catch(e){}return x}})();
+(function(){const s=document.createElement('style');s.textContent=
+ '.solPanel{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;border-top:1px solid var(--borde);background:#fff;text-align:center}'+
+ '.solNom{font-size:18px}.solBot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%}.solBot .btn{width:100%}'+
+ '.solRojo{color:#c62839!important;font-weight:700}.solN{background:var(--azul,#1877f2);color:#fff;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:700;padding:0 6px}';
+ document.head.appendChild(s)})();
+
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
 iniciarTraduccion();
