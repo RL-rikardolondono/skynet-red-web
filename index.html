@@ -3889,6 +3889,42 @@ function edDescargar(){const a=document.createElement('a');a.href=edExportar();a
 '.edPie{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#111}.edBaj{width:56px;height:50px;border-radius:999px!important;background:#2B2F33!important;display:flex;align-items:center;justify-content:center}.edListo{flex:1;height:50px;border-radius:999px!important;background:#1D9BF0!important;font:700 18px Public Sans!important}'+
 '.edBtn{position:absolute;left:6px;top:6px;background:rgba(28,43,57,.75)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:5px 10px!important;font:700 13px Public Sans!important;display:flex;align-items:center;gap:4px}.edBtn svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2}';
 document.head.appendChild(s)})();
+/* v55: controles de video en «Para ti» como X: barra de avance, pausa, tiempo restante, velocidad 1x, sonido y pantalla completa */
+function vbFmt(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function armarVbar(){document.querySelectorAll('.vcard').forEach(c=>{const v=c.querySelector('.fondo video');if(!v||c.querySelector('.vbar'))return;c.classList.add('conBar');
+ const b=document.createElement('div');b.className='vbar';b.onclick=e=>e.stopPropagation();
+ b.innerHTML='<div class="vbProg"><i></i><input type="range" min="0" max="1000" value="0" aria-label="Avanzar o retroceder"></div><div class="vbFila"><button class="vbPlay" aria-label="Pausar">❚❚</button><span class="vbT">0:00</span><span style="flex:1"></span><button class="vbVel" aria-label="Velocidad">1x</button><button class="vbSon" aria-label="Sonido">🔇</button><button class="vbFull" aria-label="Pantalla completa">⛶</button></div>';
+ c.appendChild(b);const r=b.querySelector('input'),fill=b.querySelector('i'),t=b.querySelector('.vbT'),pl=b.querySelector('.vbPlay'),so=b.querySelector('.vbSon'),ve=b.querySelector('.vbVel');
+ const ini=()=>+(v.dataset.ini||0),fin=()=>v.dataset.fin?+v.dataset.fin:(v.duration||0);
+ v.addEventListener('timeupdate',()=>{const d=fin()-ini(),x=d>0?(v.currentTime-ini())/d:0;fill.style.width=(Math.min(1,Math.max(0,x))*100)+'%';if(!r.matches(':active'))r.value=Math.round(x*1000);t.textContent='-'+vbFmt(fin()-v.currentTime)});
+ v.addEventListener('play',()=>{pl.textContent='❚❚';pl.setAttribute('aria-label','Pausar')});v.addEventListener('pause',()=>{pl.textContent='▶';pl.setAttribute('aria-label','Reproducir')});
+ v.addEventListener('volumechange',()=>{so.textContent=v.muted?'🔇':'🔊'});
+ r.oninput=()=>{const d=fin()-ini();if(d>0)v.currentTime=ini()+d*r.value/1000};
+ pl.onclick=()=>{v.paused?v.play():v.pause()};
+ ve.onclick=()=>{const l=[1,1.5,2,.5],i=(l.indexOf(v.playbackRate)+1)%l.length;v.playbackRate=l[i];ve.textContent=l[i]+'x'};
+ so.onclick=()=>{const bs=c.querySelector('.vson');if(typeof sonVideo==='function'&&bs)sonVideo(bs,v);else{v.muted=!v.muted}so.textContent=v.muted?'🔇':'🔊'};
+ b.querySelector('.vbFull').onclick=()=>{const f=v.requestFullscreen||v.webkitRequestFullscreen||v.webkitEnterFullscreen;if(f)f.call(v)}})}
+(function(){const r0=render;render=function(){const x=r0.apply(this,arguments);try{armarVbar()}catch(e){}return x}})();
+(function(){const s=document.createElement('style');s.textContent=
+'.vbar{position:absolute;left:0;right:0;bottom:0;z-index:4;background:linear-gradient(transparent,rgba(0,0,0,.65));padding:10px 12px 6px;color:#fff}'+
+'.vbProg{position:relative;height:16px;display:flex;align-items:center}.vbProg::before{content:"";position:absolute;left:0;right:0;height:3px;background:rgba(255,255,255,.35);border-radius:3px}.vbProg i{position:absolute;left:0;height:3px;width:0;background:#fff;border-radius:3px}.vbProg input{position:absolute;inset:0;width:100%;opacity:0;margin:0;cursor:pointer}'+
+'.vbFila{display:flex;align-items:center;gap:14px;height:34px}.vbFila button{background:none;border:0;color:#fff;font:700 17px Public Sans,sans-serif;padding:2px 4px;cursor:pointer;min-width:28px}.vbT{font:500 15px Public Sans,sans-serif;opacity:.9}'+
+'.vcard.conBar .vpie{bottom:70px!important}.vcard.conBar .vlado{bottom:150px!important}.vcard.conBar::after{bottom:0}';document.head.appendChild(s)})();
+/* v56: Mensajes como TikTok/Instagram: fila arriba con tu nota («¿Cómo estás?»), historias y notas de tus contactos (24 horas) y cámara en cada chat */
+function notaViva(u){return u&&u.nota&&u.nota.t&&Date.now()-new Date(u.nota.f)<864e5?u.nota.t:''}
+function editarNota(){const y=yo(),v=prompt('Tu nota (la ven tus contactos por 24 horas, máximo 60 letras). Déjela vacía para quitarla:',notaViva(y));if(v===null)return;const t=v.trim().slice(0,60);
+ if(t&&typeof revisar==='function'&&revisar(t,S.me,null,0).length)return toast('Esa nota no cumple las normas.');y.nota=t?{t,f:ahora()}:null;guardarS();render();toast(t?'Nota publicada por 24 horas.':'Nota quitada.')}
+function filaNotas(){const vivas=(S.H||[]).filter(h=>Date.now()-new Date(h.f)<864e5),cont=[];
+ S.M.forEach(c=>{if(c.grupo||!(c.a===S.me||c.b===S.me))return;const o=c.a===S.me?c.b:c.a;if(!cont.includes(o))cont.push(o)});
+ const y=yo(),miaH=vivas.some(h=>h.autor===S.me);
+ const item=(u,nota,hist,clic,lbl,mas)=>'<button class="nfItem" onclick="'+clic+'">'+(nota?'<span class="nfNota">'+esc(nota)+'</span>':'')+'<span class="nfAv'+(hist?' hist':'')+'">'+avatar(u,64)+(mas?'<i>+</i>':'')+'</span><b>'+esc(lbl)+'</b></button>';
+ let h=item(y,notaViva(y)||'¿Cómo estás?',miaH,'editarNota()','Crear',true);
+ cont.map(id=>U(id)).filter(u=>u&&u.id!=='x').map(u=>({u,n:notaViva(u),hh:vivas.some(x=>x.autor===u.id)})).filter(x=>x.n||x.hh).sort((a,b)=>(b.hh-a.hh)).forEach(x=>{h+=item(x.u,x.n,x.hh,x.hh?'verHistorias(\''+x.u.id+'\')':'',x.u.nombre.split(' ')[0],false)});
+ return '<div class="nfFila">'+h+'</div>'}
+(function(){const l0=listaChats;listaChats=function(){let h=l0.apply(this,arguments);const k=h.indexOf('</div></div>');if(k>0)h=h.slice(0,k+12)+filaNotas()+h.slice(k+12);
+ // cámara en cada conversación de persona a persona
+ h=h.replace(/<button class="tarjCom" onclick="S\.chatSel='([^']+)';render\(\)">([\s\S]*?)<\/button>/g,(t,id,cuerpo)=>{const c=S.M.find(x=>x.id===id);if(!c||c.grupo)return t;return '<div class="chFila"><button class="tarjCom" onclick="S.chatSel=\''+id+'\';render()">'+cuerpo+'</button><button class="chCam" aria-label="Enviar foto para ver una vez" onclick="S.chatSel=\''+id+'\';render();opcSnap()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1C2B39" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>'});return h}})();
+(function(){const s=document.createElement('style');s.textContent='.nfFila{display:flex;gap:16px;overflow-x:auto;padding:46px 16px 10px;scrollbar-width:none}.nfFila::-webkit-scrollbar{display:none}.nfItem{flex:none;position:relative;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;cursor:pointer}.nfItem b{font:600 13px Public Sans,sans-serif;color:#1C2B39;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nfAv{position:relative;border-radius:50%;padding:3px;border:3px solid transparent}.nfAv.hist{border-color:#14A38B;box-shadow:0 0 0 2px #1D9BF0}.nfAv i{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#1D9BF0;color:#fff;font-style:normal;font-weight:800;border:2px solid #fff;display:flex;align-items:center;justify-content:center}.nfNota{position:absolute;top:-38px;left:50%;transform:translateX(-50%);background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:6px 9px;font:500 12px Public Sans,sans-serif;color:#5D6B78;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}.chFila{display:flex;align-items:center}.chFila .tarjCom{flex:1;min-width:0}.chCam{flex:none;background:none;border:0;padding:10px 14px;cursor:pointer}';document.head.appendChild(s)})();
 
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
