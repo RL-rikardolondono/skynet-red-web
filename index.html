@@ -3653,6 +3653,58 @@ document.head.appendChild(s)})();
 '.pub .acciones button{background:none;padding:6px 6px;min-height:38px;color:#5D6B78;font-weight:500;font-size:13.5px;gap:4px;border-radius:999px;flex:0 1 auto}'+
 '.pub .acciones button:hover{background:#E8F1FA}.pub .acciones button svg{width:20px;height:20px}';
 document.head.appendChild(s)})();
+/* ===== v53: Administración de usuarios (buscar, ver datos, suspender, bloquear, cambiar contraseña) — solo dueño y superadministrador ===== */
+var _admLista=[];
+(function(){const pg0=panelGrupo;panelGrupo=function(){const h=pg0();if(!h)return h;return panelUsuarios()+h}})();
+function panelUsuarios(){return '<div class="seccion" id="admUsu"><h3 style="font-size:22px">Usuarios de la red</h3><p class="suave peq">Busque por nombre, @usuario o correo. Solo usted ve esta sección.</p>'+
+ '<div class="fila" style="gap:8px"><input id="admQ" placeholder="Nombre, @usuario o correo" style="flex:1" onkeydown="if(event.key===\'Enter\')admBuscar()"><button class="btn" onclick="admBuscar()">Buscar</button></div><div id="admRes"></div>'+
+ '<button class="tag" style="background:none;border:0;padding:8px 0" onclick="admHistorial()">Ver historial de acciones</button></div>'}
+function estBloq(b){if(!b)return '<span style="color:#1F8A4C;font-weight:700">Activa</span>';if(b.tipo==='suspendida'&&b.hasta)return '<span style="color:#B7791F;font-weight:700">Suspendida hasta '+new Date(b.hasta).toLocaleDateString('es-CO')+'</span>';return '<span style="color:#C53030;font-weight:700">Bloqueada</span>'}
+async function admBuscar(){const q=($('#admQ')||{}).value||'',r=$('#admRes');if(!r)return;r.innerHTML='<p class="suave">Buscando…</p>';
+ try{const d=await prodApi('/api/admin/usuarios/buscar',{q});_admLista=d.lista;
+  r.innerHTML=d.lista.length?d.lista.map(u=>'<button class="avFila" style="border-radius:10px;margin:4px 0;padding:10px" onclick="admVer(\''+u.id+'\')"><div style="flex:none">'+avatar(u,40)+'</div><div class="avDer"><div class="avTxt"><b>'+esc(u.nombre||'(sin nombre)')+'</b> <span class="suave">@'+esc(u.u||'')+'</span></div><div class="avExt" style="-webkit-line-clamp:1">'+esc(u.correo||'sin ingreso propio')+' · '+estBloq(u.bloqueo)+'</div></div></button>').join(''):'<p class="suave">No encontré usuarios con «'+esc(q)+'».</p>'}
+ catch(e){r.innerHTML='<p style="color:#C53030">'+esc(e.message)+'</p>'}}
+const fF=x=>x?new Date(x).toLocaleString('es-CO',{dateStyle:'medium',timeStyle:'short'}):'—';
+async function admVer(id){try{const f=(await prodApi('/api/admin/usuarios/ver',{id})).ficha;const b=f.bloqueo;
+ const fila=(k,v)=>'<div class="fila" style="justify-content:space-between;border-bottom:1px solid #DCE5EE;padding:7px 0;gap:10px"><span class="suave">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>';
+ modal('<h2>'+esc(f.nombre||'Usuario')+'</h2><div class="fila" style="gap:12px;margin-bottom:8px">'+avatar(f,56)+'<div><div>@'+esc(f.u||'')+(f.verif?' ✔️':'')+(f.oficial?' · oficial':'')+'</div><div>'+estBloq(b)+'</div></div></div>'+
+  fila('Correo',esc(f.correo||'—'))+fila('Tipo de cuenta',esc(f.tipo||'—'))+fila('Ciudad',esc(f.ciudad||'—'))+fila('Fecha de nacimiento',esc(f.nacimiento||'—'))+fila('Se registró',fF(f.creada))+fila('Última vez activo',fF(f.ultimo))+
+  fila('Publicaciones',f.publicaciones)+fila('Seguidores / sigue',f.seguidores+' / '+f.sigue)+fila('Reportes relacionados',f.reportes)+fila('Sesiones abiertas',f.sesiones)+fila('Tiene contraseña',f.tieneClave?'Sí':'No')+
+  (b?fila('Motivo',esc(b.motivo||'—'))+fila('Desde',fF(b.f)):'')+
+  (f.bio?'<p class="suave peq" style="margin-top:8px">'+esc(f.bio)+'</p>':'')+
+  (f.sinIngreso?'<p class="suave">Esta cuenta no tiene ingreso propio.</p>':
+  '<h3 style="margin-top:14px">Acciones</h3><div class="fila" style="flex-wrap:wrap;gap:8px">'+
+  (b?'<button class="btn" onclick="admAccion(\''+id+'\',\'activar\')">Reactivar cuenta</button>':'<button class="btn sec" onclick="admSuspender(\''+id+'\')">Suspender por días</button><button class="btn rojo" onclick="admAccion(\''+id+'\',\'bloquear\')">Bloquear</button>')+
+  '<button class="btn sec" onclick="admClave(\''+id+'\')">Cambiar contraseña</button><button class="btn sec" onclick="admAccion(\''+id+'\',\'cerrar-sesiones\')">Cerrar sus sesiones</button><button class="btn sec" onclick="S.perfilSel=\''+id+'\';cerrarModal();ir(\'perfil\',1)">Ver perfil</button></div>')+
+  '<div class="fila" style="margin-top:14px"><button class="btn sec" onclick="cerrarModal()">Cerrar</button></div>')}catch(e){toast(e.message)}}
+function admSuspender(id){modal('<h2>Suspender cuenta</h2><p class="suave peq">La persona no podrá entrar hasta la fecha. Se cierran sus sesiones de inmediato.</p><label>Días de suspensión</label><input id="admD" type="number" min="1" max="365" value="7"><label>Motivo</label><input id="admM" maxlength="200" placeholder="Ej.: insultos reiterados"><div class="fila" style="margin-top:12px;gap:8px"><button class="btn" onclick="admAccion(\''+id+'\',\'suspender\',1)">Suspender</button><button class="btn sec" onclick="admVer(\''+id+'\')">Volver</button></div>')}
+async function admAccion(id,accion,deForm){let motivo='',dias=0;
+ if(deForm){motivo=$('#admM').value;dias=$('#admD').value}
+ else if(accion==='bloquear'){motivo=prompt('Motivo del bloqueo (queda en el historial):')||'';if(!motivo)return}
+ else if(accion==='activar'){if(!confirm('¿Reactivar esta cuenta?'))return}
+ try{await prodApi('/api/admin/usuarios/estado',{id,accion,motivo,dias});toast({activar:'Cuenta reactivada.',bloquear:'Cuenta bloqueada.',suspender:'Cuenta suspendida.','cerrar-sesiones':'Sesiones cerradas.'}[accion]);admVer(id);if($('#admQ')&&$('#admQ').value)admBuscar()}catch(e){toast(e.message)}}
+function admClave(id){modal('<h2>Cambiar contraseña</h2><p class="suave peq">Úselo solo si la persona lo pide o la cuenta fue robada. Se cierran todas sus sesiones. Entréguele la contraseña por un medio seguro.</p><label>Contraseña nueva (mínimo 10)</label><input id="admK" type="text" autocomplete="off" minlength="10"><button class="tag" style="background:none;border:0;padding:6px 0" onclick="$(\'#admK\').value=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>\'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789\'[x%55]).join(\'\')">Generar una segura</button><label>Motivo</label><input id="admM" maxlength="200" placeholder="Ej.: la persona perdió el acceso"><div class="fila" style="margin-top:12px;gap:8px"><button class="btn" onclick="admClaveOk(\''+id+'\')">Cambiar</button><button class="btn sec" onclick="admVer(\''+id+'\')">Volver</button></div>')}
+async function admClaveOk(id){try{await prodApi('/api/admin/usuarios/clave',{id,nueva:$('#admK').value,motivo:$('#admM').value});toast('Contraseña cambiada y sesiones cerradas.');admVer(id)}catch(e){toast(e.message)}}
+async function admHistorial(){try{const l=(await prodApi('/api/admin/auditoria',{})).lista;const N={activar:'Reactivó',bloquear:'Bloqueó',suspender:'Suspendió','cambiar-clave':'Cambió la contraseña de','cerrar-sesiones':'Cerró sesiones de'};
+ modal('<h2>Historial de acciones</h2>'+(l.length?l.map(x=>'<div style="border-bottom:1px solid #DCE5EE;padding:7px 0"><b>@'+esc(x.porU||'')+'</b> '+(N[x.accion]||x.accion)+' <b>@'+esc((U(x.id)||{}).u||x.id)+'</b><div class="suave peq">'+fF(x.f)+(x.detalle?' · '+esc(x.detalle):'')+'</div></div>').join(''):'<p class="suave">Aún no hay acciones.</p>')+'<div class="fila" style="margin-top:12px"><button class="btn sec" onclick="cerrarModal()">Cerrar</button></div>')}catch(e){toast(e.message)}}
+/* v53: «Para ti» en celular ocupa exactamente el espacio entre la barra de arriba y la de abajo; la página de atrás no se mueve, así nunca se ven dos tarjetas montadas */
+(function(){const s=document.createElement('style');s.textContent='@media(max-width:760px){.vfeed{position:fixed!important;left:0;right:0;top:var(--topH,50px);bottom:var(--navH,63px);height:auto!important;overscroll-behavior:contain;z-index:5}.vfeed .vcard{height:100%!important}body.enVfeed{overflow:hidden}}';document.head.appendChild(s);
+ function medir(){const t=document.querySelector('.topm'),n=document.querySelector('.bnav'),r=document.documentElement.style;if(t)r.setProperty('--topH',Math.round(t.getBoundingClientRect().bottom)+'px');if(n&&getComputedStyle(n).display!=='none')r.setProperty('--navH',Math.round(innerHeight-n.getBoundingClientRect().top)+'px');const f=!!document.querySelector('.vfeed');document.body.classList.toggle('enVfeed',f);if(f&&innerWidth<=760&&scrollY)scrollTo(0,0)}
+ const r0=render;render=function(){const x=r0.apply(this,arguments);requestAnimationFrame(medir);return x};addEventListener('resize',medir);addEventListener('scroll',()=>{if(document.body.classList.contains('enVfeed')&&innerWidth<=760&&scrollY)scrollTo(0,0)},{passive:true});setTimeout(medir,500)})();
+/* v53: botón «Seguir» en rojo vivo (como TikTok); «Siguiendo» queda gris */
+(function(){const s=document.createElement('style');s.textContent='button.az[onclick^="seguir("],.vseg{background:#FE2C55!important;border-color:#FE2C55!important;color:#fff!important;border-radius:999px!important;font-weight:700}button.az[onclick^="seguir("]:hover,.vseg:hover{background:#E0244A!important;border-color:#E0244A!important}';document.head.appendChild(s)})();
+/* v53: reportar ya no oculta la publicación para todos: solo deja de verla quien reporta; el servidor decide (5 cuentas confiables) */
+enviarRep=function(id){const p=S.P.find(x=>x.id===id);if(!p)return cerrarModal();const el=document.querySelector('input[name=rm]:checked'),m=MOTIVOS[el?+el.value:0];p.rep=p.rep||[];
+ if(p.rep.find(r=>r.por===S.me)){cerrarModal();return toast('Ya había reportado esta publicación.')}
+ p.rep.push({por:S.me,m,f:ahora()});const grave=/menores|ilegal|sexual/i.test(m);
+ notif('mod',(grave?'PRIORIDAD · ':'')+'Reporte «'+m+'» sobre '+U(p.autor).nombre,'moder');guardarS();cerrarModal();render();
+ toast(grave?'Gracias. Ya no la verás y Moderación la revisa con prioridad.':'Gracias. Ya no verás esta publicación. Moderación revisará tu reporte.')};
+(function(){const v0=visible;visible=function(p){if(p&&S.me&&p.autor!==S.me&&(p.rep||[]).some(r=>r.por===S.me)&&!esMod())return false;return v0.apply(this,arguments)}})();
+/* v53: «No me gusta» en comentarios (manito abajo, como TikTok). El conteo no se muestra */
+function noGustaCm(pid,cid){if(!S.me||sancion(S.me))return;const p=S.P.find(x=>x.id===pid),k=p&&p.cm.find(x=>x.id===cid);if(!k)return;k.no=k.no||[];const i=k.no.indexOf(S.me);
+ if(i>=0)k.no.splice(i,1);else{k.no.push(S.me);k.me=(k.me||[]).filter(x=>x!==S.me)}guardarS();if($('#cmM'))abrirComent(pid);else render()}
+(function(){const m0=meGustaCm;meGustaCm=function(pid,cid){const p=S.P.find(x=>x.id===pid),k=p&&p.cm.find(x=>x.id===cid);if(k&&k.no)k.no=k.no.filter(x=>x!==S.me);return m0.apply(this,arguments)};
+ const h0=hiloCm;hiloCm=function(p,vis){let h=h0.apply(this,arguments);return h.replace(/(<button class="(?:on)?" aria-label="Me gusta el comentario" onclick="meGustaCm\('([^']+)','([^']+)'\)">[\s\S]*?<\/button>)/g,(t,b,pid,cid)=>{const k=(p.cm||[]).find(x=>x.id===cid),no=k&&(k.no||[]).includes(S.me);return b+'<button class="cmNo'+(no?' on':'')+'" aria-label="No me gusta el comentario" title="No me gusta" onclick="noGustaCm(\''+pid+'\',\''+cid+'\')"><svg viewBox="0 0 24 24" width="17" height="17" fill="'+(no?'#5D6B78':'none')+'" stroke="#5D6B78" stroke-width="2" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9A2 2 0 0 0 4.3 15H10zM17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>'})}})();
 
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
