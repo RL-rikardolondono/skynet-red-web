@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /pago.html
+Disallow: /ia/
+
+Sitemap: https://skyfanz.com/sitemap.xml
