@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SKYNET · Pago seguro con Bold</title>
+<title>SkyFanz · Pago seguro con Bold</title>
 <meta name="robots" content="noindex">
 <style>
  body{margin:0;font-family:'Public Sans',system-ui,sans-serif;background:linear-gradient(160deg,#0B4F8A,#1867B0);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
@@ -14,9 +14,9 @@
 </head>
 <body>
 <div class="c">
- <h1>SKYNET</h1>
+ <h1>SkyFanz</h1>
  <div id="m"><p>Abriendo el pago seguro de Bold…</p><div class="g"></div></div>
- <p style="font-size:13px;opacity:.75">Pago protegido por Bold. SKYNET nunca ve los datos de tu tarjeta.<br>SkyNet Genesis · contacto@skynetgenesis.com</p>
+ <p style="font-size:13px;opacity:.75">Pago protegido por Bold. SkyFanz nunca ve los datos de tu tarjeta.<br>SkyNet Genesis · contacto@skynetgenesis.com</p>
 </div>
 <script>
 (function(){
@@ -25,15 +25,15 @@
  function poner(h){m.innerHTML=h}
  if(ref){
   var st=q.get('bold-tx-status');
-  poner('<p>'+(st==='rejected'?'Bold no aprobó el pago. Puedes intentarlo otra vez desde SKYNET.':'Estamos confirmando tu pago con Bold…')+'</p><div class="g"></div>');
+  poner('<p>'+(st==='rejected'?'Bold no aprobó el pago. Puedes intentarlo otra vez desde SkyFanz.':'Estamos confirmando tu pago con Bold…')+'</p><div class="g"></div>');
   var n=0;(function rev(){fetch(API+'/api/bold/volver?ref='+encodeURIComponent(ref)).then(function(r){return r.json()}).then(function(j){
-   if(j.estado==='aplicado')return poner('<p><b>¡Pago aprobado!</b></p><p>Ya puedes cerrar esta pestaña y volver a SKYNET: lo que compraste se activa solo.</p><button onclick="window.close();location.href=\'/\'">Volver a SKYNET</button>');
-   if(j.estado==='revisar')return poner('<p>Recibimos tu pago y el equipo de SKYNET lo está revisando. Te escribimos pronto.</p><button onclick="location.href=\'/\'">Volver a SKYNET</button>');
+   if(j.estado==='aplicado')return poner('<p><b>¡Pago aprobado!</b></p><p>Ya puedes cerrar esta pestaña y volver a SkyFanz: lo que compraste se activa solo.</p><button onclick="window.close();location.href=\'/\'">Volver a SkyFanz</button>');
+   if(j.estado==='revisar')return poner('<p>Recibimos tu pago y el equipo de SkyFanz lo está revisando. Te escribimos pronto.</p><button onclick="location.href=\'/\'">Volver a SkyFanz</button>');
    if(++n<40)return setTimeout(rev,4000);
-   poner('<p>Bold todavía no confirma el pago. Si ya pagaste, vuelve a SKYNET: se activa solo apenas llegue la confirmación.</p><button onclick="location.href=\'/\'">Volver a SKYNET</button>')}).catch(function(){if(++n<40)setTimeout(rev,4000)})})();
+   poner('<p>Bold todavía no confirma el pago. Si ya pagaste, vuelve a SkyFanz: se activa solo apenas llegue la confirmación.</p><button onclick="location.href=\'/\'">Volver a SkyFanz</button>')}).catch(function(){if(++n<40)setTimeout(rev,4000)})})();
   return}
  var f;try{f=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
- if(!f||!f.orderId)return poner('<p>No encontramos el pedido. Vuelve a SKYNET e inténtalo otra vez.</p><button onclick="location.href=\'/\'">Volver a SKYNET</button>');
+ if(!f||!f.orderId)return poner('<p>No encontramos el pedido. Vuelve a SkyFanz e inténtalo otra vez.</p><button onclick="location.href=\'/\'">Volver a SkyFanz</button>');
  var s=document.createElement('script');s.src='https://checkout.bold.co/library/boldPaymentButton.js';
  s.onload=function(){try{
   var b=new BoldCheckout({orderId:f.orderId,currency:f.currency||'COP',amount:String(f.amount),apiKey:f.apiKey,integritySignature:f.signature,description:f.description,redirectionUrl:f.redirectionUrl});
