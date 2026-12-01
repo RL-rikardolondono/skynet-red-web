@@ -3260,12 +3260,12 @@ function playPendDe(sku){try{return (JSON.parse(localStorage.getItem('sk_playpen
 let _playOcup=false;
 function playSinChrome(){let ref='';try{ref=document.referrer||sessionStorage.getItem('sk_ref')||''}catch(e){}
  const cv=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=/SamsungBrowser/.test(navigator.userAgent)?' Samsung':'';
- const diag='Datos técnicos: '+location.host+' · Chrome '+cv+sb+' · abierta desde la app: '+(/android-app:\/\/com\.skynetgenesis\.red/.test(ref)?'sí':'no ('+(ref||'sin dato').slice(0,40)+')')+' · '+(window.matchMedia('(display-mode: standalone)').matches?'ventana app':'pestaña')+' · v66';
+ const diag='Datos técnicos: '+location.host+' · Chrome '+cv+sb+' · abierta desde la app: '+(/android-app:\/\/com\.skynetgenesis\.red/.test(ref)?'sí':'no ('+(ref||'sin dato').slice(0,40)+')')+' · '+(window.matchMedia('(display-mode: standalone)').matches?'ventana app':'pestaña')+' · v68';
  modal0('<h2>Google Play no pudo abrir el cobro</h2><p>No se te cobró nada. Toma una foto de esta pantalla y envíala a soporte para revisarlo.</p><p class="suave peq" style="word-break:break-all">'+esc(diag)+'</p><button class="btn" onclick="cerrarModal()">Entendido</button>')}
 try{if(document.referrer&&/android-app/.test(document.referrer))sessionStorage.setItem('sk_ref',document.referrer)}catch(e){}
 async function playPagar(){const p=window._pagoPend;if(!p||_playOcup)return;_playOcup=true;
- try{const r=await prodApi('/api/play/pedido',{tipo:p.tipo,k:p.k,valor:p.valor,desc:p.desc});p.id=r.id;prodGuardarPend(p);
-  const svc=await window.getDigitalGoodsService('https://play.google.com/billing');
+ try{let svc;try{svc=await window.getDigitalGoodsService('https://play.google.com/billing')}catch(e1){await new Promise(z=>setTimeout(z,1200));svc=await window.getDigitalGoodsService('https://play.google.com/billing')}
+  const r=await prodApi('/api/play/pedido',{tipo:p.tipo,k:p.k,valor:p.valor,desc:p.desc});p.id=r.id;prodGuardarPend(p);
   const det=await svc.getDetails([r.sku]);if(!det||!det.length){toast('Esta compra todavía no está disponible en Google Play. Intenta más tarde.');return}
   playPend(r.sku,r.id);
   const pr=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku:r.sku}}],{total:{label:'Total',amount:{currency:'COP',value:'0'}}});
