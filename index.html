@@ -4213,6 +4213,9 @@ document.head.insertAdjacentHTML('beforeend','<style>@media (max-width:760px){'+
 '.pub:has(.cuerpo>.donde)>button:first-child{top:44px}'+
 '.pub .cuerpo>.masinfo{width:auto!important;display:block;box-sizing:border-box}'+
 '}</style>');
+/* v71 · Al entrar, el inicio abre en «Siguiendo» (estilo Facebook); «Para ti» queda como modo TikTok para quien lo escoja */
+PREF0.orden='sig';
+try{if(S.me&&yo()&&!((yo().pref||{}).orden)&&S.vista==='inicio'){S.pest='sig'}}catch(e){}
 
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
