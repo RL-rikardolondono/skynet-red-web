@@ -1615,11 +1615,11 @@ function rcMover(x){if(!_rc)return;_rc.ini=x;const v=$('#rcv');if(v){v.pause();t
 function rcVer(){const v=$('#rcv');if(!v||!_rc)return;clearTimeout(_rc.t);v.currentTime=_rc.ini;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});_rc.t=setTimeout(()=>v.pause(),_rc.lim*1000)}
 async function rcUsar(){const r=_rc,v=$('#rcv');if(!r||!v)return;clearTimeout(r.t);const cap=v.captureStream?'captureStream':v.mozCaptureStream?'mozCaptureStream':null;
  if(!cap||!window.MediaRecorder){rcFin(r.f,{ini:+r.ini.toFixed(1),fin:+(r.ini+r.lim).toFixed(1)});return}
- $('#rcok').disabled=true;document.querySelectorAll('#recorte .btn').forEach(b=>b.disabled=true);const est=$('#rcest');est.textContent='Recortando… se reproduce el tramo mientras se corta.';
+ $('#rcok').disabled=true;document.querySelectorAll('#recorte .btn').forEach(b=>b.disabled=true);const est=$('#rcest');est.textContent='Preparando el video…';
  try{v.pause();v.currentTime=r.ini;await new Promise(ok=>{let h=false;v.onseeked=()=>{if(!h){h=true;v.onseeked=null;ok()}};setTimeout(()=>{if(!h){h=true;ok()}},1500)});
   const st=v[cap]();const tipo=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';const rec=new MediaRecorder(st,tipo?{mimeType:tipo}:{});const tr=[];rec.ondataavailable=e=>{if(e.data.size)tr.push(e.data)};const hecho=new Promise(ok=>rec.onstop=ok);
   v.muted=false;rec.start(250);try{await v.play()}catch(e){v.muted=true;await v.play()}
-  let ult=v.currentTime,quieto=0;await new Promise(ok=>{const iv=setInterval(()=>{if(!_rc){clearInterval(iv);return ok()}const pas=v.currentTime-r.ini;est.textContent='Recortando… '+Math.min(100,Math.round(pas/r.lim*100))+' %';if(v.currentTime===ult)quieto++;else{quieto=0;ult=v.currentTime}if(pas>=r.lim||v.ended||quieto>40){clearInterval(iv);ok()}},100)});
+  let ult=v.currentTime,quieto=0;await new Promise(ok=>{const iv=setInterval(()=>{if(!_rc){clearInterval(iv);return ok()}const pas=v.currentTime-r.ini;est.textContent='Preparando… '+Math.min(100,Math.round(pas/r.lim*100))+' %';if(v.currentTime===ult)quieto++;else{quieto=0;ult=v.currentTime}if(pas>=r.lim||v.ended||quieto>40){clearInterval(iv);ok()}},100)});
   v.pause();rec.stop();await hecho;if(!_rc)return;const b=new Blob(tr,{type:rec.mimeType||'video/webm'});if(b.size<2000)throw new Error('vacío');rcFin(b,null,r.lim)}
  catch(e){rcFin(r.f,{ini:+r.ini.toFixed(1),fin:+(r.ini+r.lim).toFixed(1)})}}
 function rcFin(b,seg,dur){const cb=_rc&&_rc.cb;rcCerrar();if(cb)cb(b,seg,dur)}
@@ -4235,6 +4235,24 @@ elegirVideo=async function(inp){const f=inp.files&&inp.files[0];inp.value='';if(
   const r=await fetch(API+'/api/medios-video',{method:'POST',headers:{'content-type':tipo,authorization:'Bearer '+_tok},body:b});let j={};try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error(j.error||'No se pudo subir el video. Revisa tu internet e intenta de nuevo.');return j.url})();
  _subidas.set(k,p);try{return await p}catch(e){_subidas.delete(k);throw e}}}
+// v73: recortador estilo estados de WhatsApp: tira de imágenes con un marco que se arrastra; se publica lo que queda dentro del marco
+recortar=function(f,d,lim,cb){const url=URL.createObjectURL(f);lim=Math.min(lim,d||lim);_rc={f,d,lim,cb,url,ini:0};const o=document.createElement('div');o.id='recorte';o.className='recorte wa';
+ o.innerHTML='<div class="rcaja" role="dialog" aria-modal="true" aria-label="Escoger la parte del video"><div class="rcbar"><button class="rcx" onclick="rcCerrar()" aria-label="Cancelar">✕</button><span id="rctx" class="rctx"></span></div><video id="rcv" src="'+url+'" playsinline muted preload="auto" onclick="rcVer()"></video><div class="rcfilm" id="rcfilm"><div class="rcfotos" id="rcfotos"></div><div class="rcmarco" id="rsel"></div></div><div class="rcpie"><span id="rcest" class="suave peq"></span><button class="rcok" id="rcok" onclick="rcUsar()" aria-label="Listo">✓</button></div></div>';
+ document.body.appendChild(o);rcMover(0);rcTira();rcArrastre();setTimeout(rcVer,300)};
+rcMover=function(x){if(!_rc)return;x=Math.max(0,Math.min(x,_rc.d-_rc.lim));_rc.ini=x;const v=$('#rcv');if(v){try{v.currentTime=x}catch(e){}}const s=$('#rsel');if(s){s.style.left=(x/_rc.d*100)+'%';s.style.width=(_rc.lim/_rc.d*100)+'%'}const t=$('#rctx');if(t)t.textContent=mmss(x)+' – '+mmss(x+_rc.lim)};
+rcVer=function(){const v=$('#rcv');if(!v||!_rc)return;clearTimeout(_rc.t);v.currentTime=_rc.ini;v.play().catch(()=>{});_rc.t=setTimeout(()=>{if(_rc)rcVer()},_rc.lim*1000)};
+function rcArrastre(){const fm=$('#rcfilm');if(!fm)return;let x0=null,i0=0;const pos=e=>(e.touches?e.touches[0].clientX:e.clientX);
+ const ini=e=>{x0=pos(e);i0=_rc.ini;const r=fm.getBoundingClientRect(),c=(x0-r.left)/r.width*_rc.d;if(c<i0||c>i0+_rc.lim){i0=c-_rc.lim/2;rcMover(i0);i0=_rc.ini}};
+ const mov=e=>{if(x0==null||!_rc)return;e.preventDefault();const r=fm.getBoundingClientRect();rcMover(i0+(pos(e)-x0)/r.width*_rc.d)};
+ const fin=()=>{if(x0!=null){x0=null;rcVer()}};
+ fm.addEventListener('pointerdown',e=>{fm.setPointerCapture&&fm.setPointerCapture(e.pointerId);ini(e)});fm.addEventListener('pointermove',mov);fm.addEventListener('pointerup',fin);fm.addEventListener('pointercancel',fin)}
+async function rcTira(){const r=_rc;if(!r)return;const n=8,box=$('#rcfotos');if(!box)return;box.innerHTML=Array(n).fill('<i></i>').join('');
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=r.url;await new Promise(ok=>{v.onloadeddata=ok;v.onerror=ok;setTimeout(ok,4000)});
+ const c=document.createElement('canvas');c.width=90;c.height=160;const g=c.getContext('2d');
+ for(let i=0;i<n;i++){if(_rc!==r)return;await new Promise(ok=>{v.onseeked=ok;try{v.currentTime=(i+.5)*r.d/n}catch(e){ok()}setTimeout(ok,1500)});
+  try{const s=Math.max(c.width/v.videoWidth,c.height/v.videoHeight);g.drawImage(v,(c.width-v.videoWidth*s)/2,(c.height-v.videoHeight*s)/2,v.videoWidth*s,v.videoHeight*s);const el=box.children[i];if(el)el.style.backgroundImage='url('+c.toDataURL('image/jpeg',.6)+')'}catch(e){}}
+ v.removeAttribute('src')}
+{const st=document.createElement('style');st.textContent='.recorte.wa{background:#000;padding:0}.recorte.wa .rcaja{background:#000;color:#fff;border-radius:0;max-width:560px;height:100%;max-height:100vh;display:flex;flex-direction:column;padding:10px 12px 18px}.recorte.wa video{flex:1;min-height:0;max-height:none;width:100%;object-fit:contain;border-radius:0;margin:6px 0}.rcbar{display:flex;align-items:center;gap:12px}.rcx{background:none;border:0;color:#fff;font-size:26px;cursor:pointer;padding:4px 8px}.rctx{font-weight:700;font-size:15px}.rcfilm{position:relative;height:58px;border-radius:6px;overflow:hidden;touch-action:none;cursor:grab;margin-top:6px}.rcfotos{display:flex;height:100%}.rcfotos i{flex:1;background:#333 center/cover}.rcmarco{position:absolute;top:0;bottom:0;border:3px solid #fff;border-radius:6px;box-shadow:0 0 0 9999px rgba(0,0,0,.55)}.rcpie{display:flex;align-items:center;justify-content:space-between;margin-top:12px}.recorte.wa .suave{color:#ccc}.rcok{width:58px;height:58px;border-radius:50%;border:0;background:var(--azul,#1867B0);color:#fff;font-size:28px;cursor:pointer}.rcok:disabled{opacity:.5}';document.head.appendChild(st)}
 
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
