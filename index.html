@@ -4188,6 +4188,9 @@ function avisoMenor13(){S.reg=null;try{localStorage.setItem('sf_m13',String(Date
 {const _rg=registro;registro=function(paso){if(!paso&&marca13()&&!S.me){avisoMenor13();return}return _rg.apply(this,arguments)}}
 /* v64 · En la app de Google Play el superadministrador hace el pago de prueba de $1.000 con Google Play */
 {const _vc=panelBold;panelBold=function(){const h=_vc.apply(this,arguments);return (typeof PLAY_DGS!=='undefined'&&PLAY_DGS)?h.replace('onclick="prodPagar(true)">Pago de prueba de $1.000','onclick="playPrueba()">Pago de prueba de $1.000 con Google Play'):h}}
+/* v65 · El Creador (@ricardolondono) hace el pago de prueba con Google Play desde Configuración */
+{const _vcf=vConfig;vConfig=function(){const h=_vcf.apply(this,arguments);const me=yo();if(!(typeof PLAY_DGS!=='undefined'&&PLAY_DGS)||!me||(me.u!=='ricardolondono'&&me.tipo!=='super'))return h;
+ return h.replace('<li><div><b>Normas de la comunidad</b>','<li><div><b>🧪 Pago de prueba con Google Play</b><span>Compra de $1.000 para comprobar que Google Play cobra y la red lo registra. Solo la ves tú.</span></div><button class="btn chico" onclick="playPrueba()">Pagar $1.000</button></li><li><div><b>Normas de la comunidad</b>')}}
 
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
