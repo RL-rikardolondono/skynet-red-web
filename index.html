@@ -4259,6 +4259,9 @@ function selloDe(u){return u&&esCreadorRed(u)?SELLO_ORO:SELLO}
 // v74: en la cuadrícula del perfil los videos muestran su primera imagen (como Instagram y TikTok), no un ícono
 function miniVid(p){const v=p.video,src=v==='demo'?VID_DEMO:(/^(https?:|blob:)/.test(v)?v:(VCACHE[v]||''));const t=p.seg&&p.seg.ini?p.seg.ini:0.1;
  return '<video class="gv" muted playsinline preload="metadata" '+(src?'src="'+src+'#t='+t+'"':'data-v="'+v+'"')+' style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;'+(p.filtro&&typeof filtroCss==='function'?filtroCss(p.filtro):'')+'"></video>'}
+// v75: TODA ventana lleva la ✕ arriba a la derecha (también las que abren una publicación o una foto), y queda fija al bajar
+{const _m75=modal0;modal0=function(){const r=_m75.apply(this,arguments);const m=document.querySelector('#capa .modal');if(m&&!m.querySelector('.mCerrar')){const b=document.createElement('button');b.className='mCerrar mFija';b.type='button';b.setAttribute('aria-label','Cerrar');b.title='Cerrar';b.textContent='✕';b.onclick=()=>{cerrarModal();if(typeof render==='function')render()};m.prepend(b)}return r};
+ const st=document.createElement('style');st.textContent='.mCerrar.mFija{position:sticky;top:0;float:right;margin:-6px -6px 4px 8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}';document.head.appendChild(st)}
 
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
