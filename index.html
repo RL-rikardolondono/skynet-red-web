@@ -3258,7 +3258,11 @@ function modal(h){
 function playPend(sku,id){try{const l=JSON.parse(localStorage.getItem('sk_playpend')||'{}');if(id)l[sku]=id;else delete l[sku];localStorage.setItem('sk_playpend',JSON.stringify(l))}catch(e){}}
 function playPendDe(sku){try{return (JSON.parse(localStorage.getItem('sk_playpend')||'{}'))[sku]||null}catch(e){return null}}
 let _playOcup=false;
-function playSinChrome(){modal0('<h2>Falta un paso para pagar</h2><p>Google Play solo cobra dentro de la app cuando el celular usa <b>Chrome</b> como navegador. Tu celular tiene otro navegador como principal.</p><ol style="text-align:left;line-height:1.7"><li>Abre <b>Ajustes</b> del celular.</li><li>Entra a <b>Aplicaciones</b> › <b>Aplicaciones predeterminadas</b> › <b>Navegador</b>.</li><li>Escoge <b>Chrome</b>.</li><li>Cierra SkyFanz y ábrela otra vez.</li></ol><p class="suave peq">No se te cobró nada.</p><button class="btn" onclick="cerrarModal()">Entendido</button>')}
+function playSinChrome(){let ref='';try{ref=document.referrer||sessionStorage.getItem('sk_ref')||''}catch(e){}
+ const cv=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=/SamsungBrowser/.test(navigator.userAgent)?' Samsung':'';
+ const diag='Datos técnicos: '+location.host+' · Chrome '+cv+sb+' · abierta desde la app: '+(/android-app:\/\/com\.skynetgenesis\.red/.test(ref)?'sí':'no ('+(ref||'sin dato').slice(0,40)+')')+' · '+(window.matchMedia('(display-mode: standalone)').matches?'ventana app':'pestaña')+' · v66';
+ modal0('<h2>Google Play no pudo abrir el cobro</h2><p>No se te cobró nada. Toma una foto de esta pantalla y envíala a soporte para revisarlo.</p><p class="suave peq" style="word-break:break-all">'+esc(diag)+'</p><button class="btn" onclick="cerrarModal()">Entendido</button>')}
+try{if(document.referrer&&/android-app/.test(document.referrer))sessionStorage.setItem('sk_ref',document.referrer)}catch(e){}
 async function playPagar(){const p=window._pagoPend;if(!p||_playOcup)return;_playOcup=true;
  try{const r=await prodApi('/api/play/pedido',{tipo:p.tipo,k:p.k,valor:p.valor,desc:p.desc});p.id=r.id;prodGuardarPend(p);
   const svc=await window.getDigitalGoodsService('https://play.google.com/billing');
