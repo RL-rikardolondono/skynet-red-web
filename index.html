@@ -4198,6 +4198,21 @@ function avisoMenor13(){S.reg=null;try{localStorage.setItem('sf_m13',String(Date
  return h.replace('<li><div><b>Normas de la comunidad</b>','<li><div><b>🧪 Pago de prueba con Google Play</b><span>Compra de $1.000 para comprobar que Google Play cobra y la red lo registra. Solo la ves tú.</span></div><button class="btn chico" onclick="playPrueba()">Pagar $1.000</button></li><li><div><b>Normas de la comunidad</b>')}}
 /* v69 · En el celular, el superadministrador y Moderación también tienen «Cerrar sesión» a la vista */
 {const _vp=vPanel;vPanel=function(){const h=_vp.apply(this,arguments);return h+'<div class="seccion" style="text-align:center"><button class="btn sec" onclick="pedirSalir()">🚪 Cerrar sesión</button></div>'}}
+/* v70 · En el celular las publicaciones se ven como en Facebook: encabezado arriba, foto de borde a borde y franja gris gruesa entre una y otra */
+document.head.insertAdjacentHTML('beforeend','<style>@media (max-width:760px){'+
+'.pub{display:block!important;position:relative;padding:12px 0 4px!important;background:#fff;border-bottom:12px solid #C9CCD1!important}'+
+'.pub:hover{background:#fff}'+
+'.pub>button:first-child{position:absolute;left:14px;top:12px;margin:0}'+
+'.pub .cuerpo .quien{padding:0 14px 0 66px;min-height:46px;display:flex;flex-wrap:wrap;align-items:center;column-gap:6px}'+
+'.pub .cuerpo>*:not(.quien):not(.lienzo):not(.sens){margin-left:14px;margin-right:14px}'+
+'.pub .cuerpo>.texto{margin-top:6px}'+
+'.pub .cuerpo>.lienzo,.pub .cuerpo>.sens{margin:10px 0 4px;width:100%}'+
+'.pub .cuerpo>.lienzo,.pub .cuerpo>.lienzo *,.pub .cuerpo>.sens,.pub .cuerpo>.sens>*{border-radius:0!important}'+
+'.pub .acciones{justify-content:space-around}'+
+'.pub .cuerpo>.donde{display:block;margin:0 14px 6px!important;text-align:left}'+
+'.pub:has(.cuerpo>.donde)>button:first-child{top:44px}'+
+'.pub .cuerpo>.masinfo{width:auto!important;display:block;box-sizing:border-box}'+
+'}</style>');
 
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
