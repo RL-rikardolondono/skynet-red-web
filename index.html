@@ -3282,6 +3282,7 @@ async function playRevisarCompras(){if(!PLAY_DGS||!window.S||!S.me)return;
 if(PLAY_DGS)setTimeout(playRevisarCompras,6000);
 // En la app de Play ya se pueden comprar planes, regalos, la tienda de la ciudad y el canal; siguen ocultas las promociones y las ofertas (valores variables)
 const PLAY_FN2=/^\s*(nuevaOferta|pagarOferta|pagarPromo|promocionar|prodPagar(?=\(true))\(/;
+function playPrueba(){window._pagoPend={tipo:'prueba',valor:1000,desc:'Pago de prueba de SkyFanz (Google Play)'};playPagar()}
 function playLimpiar(){if(!PLAY)return;
  if(!PLAY_DGS){if(window.S&&S.jpest==='tienda'){S.jpest='ciudad';setTimeout(render,0)}}
  document.querySelectorAll('[onclick]').forEach(el=>{if(el.closest(PLAY_LIBRE))return;const oc=el.getAttribute('onclick')||'';if((PLAY_DGS?PLAY_FN2:PLAY_FN).test(oc))el.style.display='none'});
@@ -4185,6 +4186,8 @@ document.head.insertAdjacentHTML('beforeend','<style>.sens.sensT.ver>*:not(.sens
 function marca13(){try{const t=+localStorage.getItem('sf_m13')||0;return Date.now()-t<864e5}catch(e){return false}}
 function avisoMenor13(){S.reg=null;try{localStorage.setItem('sf_m13',String(Date.now()))}catch(e){}modal('<h2>Todavía no puedes crear tu cuenta</h2><p>SkyFanz es para personas de 13 años en adelante. Podrás crearla el día que los cumplas.</p><button class="btn" onclick="cerrarModal()">Entendido</button>')}
 {const _rg=registro;registro=function(paso){if(!paso&&marca13()&&!S.me){avisoMenor13();return}return _rg.apply(this,arguments)}}
+/* v64 · En la app de Google Play el superadministrador hace el pago de prueba de $1.000 con Google Play */
+{const _vc=panelBold;panelBold=function(){const h=_vc.apply(this,arguments);return (typeof PLAY_DGS!=='undefined'&&PLAY_DGS)?h.replace('onclick="prodPagar(true)">Pago de prueba de $1.000','onclick="playPrueba()">Pago de prueba de $1.000 con Google Play'):h}}
 
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
