@@ -1348,7 +1348,7 @@ function vPerfil0(){
  h+='<div class="portadaP" style="background:'+tono(u.id)+'">'+(u.portada?'<img alt="" src="'+u.portada+'" style="width:100%;height:100%;object-fit:cover">':'<canvas id="redPerfil" aria-hidden="true"></canvas>')+(mio?'<button class="camP" onclick="cambiarFoto(\'portada\')">📷 Cambiar portada</button>':'')+'</div>';
  h+='<div class="cabP"><div class="fila1">'+(mio?'<button class="avP" aria-label="Cambiar foto de perfil" onclick="cambiarFoto(\'foto\')">'+avatar(u,112)+'<span class="cam">📷</span></button>':'<div class="avP" style="cursor:default">'+avatar(u,112)+'</div>')+'</div>';
  h+='<h2>'+esc(u.nombre)+verif(u)+'</h2>'+(neg&&u.cat?'<div class="suave" style="font-weight:600">'+esc(u.cat)+'</div>':'')+(u.verif?'<div style="margin-top:6px"><span class="chip ve">'+selloDe(u)+' '+esc(u.verif)+'</span></div>':'');
- h+='<div class="stats"><div><b>'+cifra(mias.length)+'</b><span>Publicaciones</span></div><div><b>'+cifra(segsDe(u))+'</b><span>Seguidores</span></div><div><b>'+cifra(u.seg.length)+'</b><span>Siguiendo</span></div><div><b>'+cifra(totalMeGusta(u.id))+'</b><span>Me gusta</span></div></div>';
+ h+='<div class="stats"><div><b>'+cifra(mias.length)+'</b><span>Publicaciones</span></div><div class="stClick" role="button" tabindex="0" onclick="listaSeg(\''+u.id+'\',\'segs\')"><b>'+cifra(segsDe(u))+'</b><span>Seguidores</span></div><div class="stClick" role="button" tabindex="0" onclick="listaSeg(\''+u.id+'\',\'seg\')"><b>'+cifra(u.seg.length)+'</b><span>Siguiendo</span></div><div><b>'+cifra(totalMeGusta(u.id))+'</b><span>Me gusta</span></div></div>';
  if(u.bio)h+='<p style="margin:6px 0 0">'+enlazar(u.bio)+'</p>';
  if(neg){h+='<div class="infoE">'+(u.horario?'<div>🕒 '+estadoHorario(u)+'</div>':'')+(u.dir?'<div>📍 '+esc(u.dir)+'</div>':'')+(u.tel?'<div>📞 '+esc(u.tel)+'</div>':'')+(u.web?'<div>🌐 <a href="https://'+esc(u.web)+'" target="_blank" rel="noopener">'+esc(u.web)+'</a></div>':'')+((u.resenas||[]).length?'<div>'+estrellas(promedio(u))+' <b>'+promedio(u).toFixed(1)+'</b> <span class="suave">('+u.resenas.length+' reseñas)</span></div>':'')+'</div>'}
  else if(u.ciudad)h+='<div class="suave peq" style="margin-top:6px">📍 '+esc(u.ciudad)+'</div>';
@@ -4262,6 +4262,19 @@ function miniVid(p){const v=p.video,src=v==='demo'?VID_DEMO:(/^(https?:|blob:)/.
 // v75: TODA ventana lleva la ✕ arriba a la derecha (también las que abren una publicación o una foto), y queda fija al bajar
 {const _m75=modal0;modal0=function(){const r=_m75.apply(this,arguments);const m=document.querySelector('#capa .modal');if(m&&!m.querySelector('.mCerrar')){const b=document.createElement('button');b.className='mCerrar mFija';b.type='button';b.setAttribute('aria-label','Cerrar');b.title='Cerrar';b.textContent='✕';b.onclick=()=>{cerrarModal();if(typeof render==='function')render()};m.prepend(b)}return r};
  const st=document.createElement('style');st.textContent='.mCerrar.mFija{position:sticky;top:0;float:right;margin:-6px -6px 4px 8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}';document.head.appendChild(st)}
+// v76: tocar «Seguidores» o «Siguiendo» abre la lista; en el perfil propio se puede dejar de seguir y eliminar seguidores
+function listaSeg(uid,tipo){const u=U(uid);if(!u)return;const ids=(tipo==='seg'?u.seg:u.segs)||[],mio=uid===S.me;
+ const fila=id=>{const x=S.U[id];if(!x)return '';let b='';
+  if(mio&&tipo==='seg')b='<button class="btn sec chico" onclick="event.stopPropagation();segQuitar(\''+id+'\')">Dejar de seguir</button>';
+  else if(mio&&tipo==='segs')b='<button class="btn sec chico" onclick="event.stopPropagation();segEliminar(\''+id+'\')">Eliminar</button>';
+  else if(id!==S.me&&!yo().seg.includes(id))b='<button class="btn chico" onclick="event.stopPropagation();seguir(\''+id+'\');listaSeg(\''+uid+'\',\''+tipo+'\')">Seguir</button>';
+  return '<div class="lsFila" onclick="cerrarModal();verPerfil(\''+id+'\')">'+avatar(x,44)+'<div style="flex:1;min-width:0"><b>'+esc(x.nombre)+'</b>'+verif(x)+'<div class="suave peq">@'+esc(x.u||'')+'</div></div>'+b+'</div>'};
+ const filas=ids.map(fila).filter(Boolean);
+ modal('<h2>'+(tipo==='seg'?'Siguiendo':'Seguidores')+' · '+esc(u.nombre)+'</h2>'+(filas.length?'<div class="lsSeg">'+filas.join('')+'</div>':'<p class="suave">'+(tipo==='seg'?'Todavía no sigue a nadie.':'Todavía no tiene seguidores.')+'</p>'))}
+function segQuitar(id){const a=yo(),b=U(id);a.seg=a.seg.filter(x=>x!==id);if(b)b.segs=(b.segs||[]).filter(x=>x!==a.id);guardarS();listaSeg(S.me,'seg');render();toast('Dejaste de seguir a '+(b?b.nombre:'esa cuenta')+'.')}
+function segEliminar(id){const b=U(id);modal('<h2>¿Eliminar a '+esc(b?b.nombre:'')+' de tus seguidores?</h2><p>No se le avisará. Podrá volver a seguirte si quiere; para impedirlo, bloquéalo.</p><div class="fila"><button class="btn rojo" onclick="segEliminar2(\''+id+'\')">Eliminar</button><button class="btn sec" onclick="listaSeg(S.me,\'segs\')">Cancelar</button></div>')}
+function segEliminar2(id){const a=yo(),b=U(id);a.segs=(a.segs||[]).filter(x=>x!==id);if(b)b.seg=(b.seg||[]).filter(x=>x!==a.id);guardarS();listaSeg(S.me,'segs');render();toast('Se eliminó de tus seguidores.')}
+{const st=document.createElement('style');st.textContent='.lsSeg{display:flex;flex-direction:column;gap:2px;max-height:60vh;overflow:auto}.lsFila{display:flex;align-items:center;gap:10px;padding:8px 4px;border-radius:10px;cursor:pointer}.lsFila:hover{background:#F2F6FA}.stats .stClick{cursor:pointer;border-radius:10px}.stats .stClick:hover{background:#F2F6FA}';document.head.appendChild(st)}
 
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
