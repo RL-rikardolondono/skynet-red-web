@@ -4336,6 +4336,10 @@ if(typeof verPerfil!=='function'){window.verPerfil=function(id){S.perfilSel=id;S
 /* v84 · Revisión ECC 2: la tienda de la ciudad se cobra con el precio del servidor y lo pagado lleva su número de pedido */
 {if(typeof prodPagoHtml==='function'){const _ph=prodPagoHtml;prodPagoHtml=function(h){const r=_ph.apply(this,arguments);const p=window._pagoPend;if(p&&p.acc){const m=p.acc.match(/^confirmarJ\('([a-z]+)','([a-z0-9]*)'\)/);if(m){p.tipo='compra';p.k='jg:'+m[1]+(m[2]?':'+m[2]:'')}}return r}}
  if(typeof prodEntregar==='function'){const _pe2=prodEntregar;prodEntregar=async function(r){window._pedActual=r&&r.id||null;try{return await _pe2.apply(this,arguments)}finally{setTimeout(()=>{window._pedActual=null},3000)}}}}
+/* v86 · En la web (no en la app de Google Play): aviso de que aquí se paga con PSE, Nequi, Daviplata o tarjeta */
+if(typeof vistaPortada==='function'){const _vpW=vistaPortada;vistaPortada=function(){const h=_vpW.apply(this,arguments);if(typeof PLAY!=='undefined'&&PLAY)return h;
+ return h+'<div class="pagoWeb"><b>💳 Compras en SkyFanz con PSE, Nequi, Daviplata o tarjeta</b><span>Aquí en skyfanz.com pagas tus SkyCoins, edificios y planes con Bold. Lo que compres aparece también en la app de tu celular, con la misma cuenta.</span></div>'}}
+{const st=document.createElement('style');st.textContent='.pagoWeb{max-width:560px;margin:18px auto;padding:14px 16px;border-radius:14px;background:rgba(74,155,232,.14);border:1px solid rgba(74,155,232,.35);display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.4}.pagoWeb span{opacity:.85}';document.head.appendChild(st)}
 
 migrar25();migrar27();migrar28();migrar29();migrar32();if(PROD)prodIniciar();
 render();
