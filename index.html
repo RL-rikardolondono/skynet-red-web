@@ -2901,7 +2901,7 @@ function prodLeerPend(id){try{return (JSON.parse(localStorage.getItem('sk_pagos'
 function prodBorrarPend(id){try{const l=JSON.parse(localStorage.getItem('sk_pagos')||'{}');delete l[id];localStorage.setItem('sk_pagos',JSON.stringify(l))}catch(e){}}
 async function prodPagar(prueba){const p=prueba?{tipo:'prueba',valor:1000,desc:'Pago de prueba de SkyFanz',acc:''}:window._pagoPend;if(!p)return;
  const w=window.open('','skpago');if(w)try{w.document.write('<p style="font-family:sans-serif;padding:30px">Abriendo el pago seguro de Bold…</p>')}catch(e){}
- try{const r=await prodApi('/api/bold/pedido',{tipo:p.tipo,k:p.k,valor:p.valor,desc:p.desc});p.id=r.id;prodGuardarPend(p);
+ try{const r=await prodApi('/api/bold/pedido',{tipo:p.tipo,k:p.k,valor:p.valor,desc:p.desc,canje:p.canje});p.id=r.id;prodGuardarPend(p);
   const url=location.origin+'/pago.html#'+encodeURIComponent(JSON.stringify(r.firma));
   if(w)w.location.href=url;else{location.href=url;return}
   modal0('<h2>Completa el pago en Bold</h2><p>Se abrió una pestaña nueva con el pago seguro de Bold por <b>'+pesos(+r.firma.amount)+'</b>.</p><p class="suave">Cuando Bold lo apruebe, aquí se activa solo. Puedes volver a esta pestaña.</p><div class="fila" style="flex-wrap:wrap"><button class="btn" onclick="prodRevisarPago(\''+r.id+'\',true)">Ya pagué: revisar</button><button class="btn sec" onclick="window.open(\''+url+'\',\'skpago\')">Abrir otra vez el pago</button><button class="btn sec" onclick="cerrarModal()">Cerrar</button></div>');
@@ -3487,9 +3487,12 @@ function comprarPaq(id){const p=paqDe(id),u=yo();if(!p||!u)return;if(tienePaq(id
  if(typeof PLAY!=='undefined'&&PLAY&&!(typeof PLAY_DGS!=='undefined'&&PLAY_DGS))return toast('Esta compra todavía no está disponible en esta versión de la app.');
  window._pagoPend={tipo:'paq',k:id,valor:PAQ_PESOS,desc:'Paquete de guiños «'+p.n+'»',acc:''};
  const play=typeof PLAY!=='undefined'&&PLAY;
+ const jcan=!play&&jg(u).c>=200;
+ const canjeBtn=jcan?'<button class="btn" onclick="window._pagoPend.canje=true;prodPagar()">🪙 Pagar '+pesos(2600)+' + 200 SkyCoins (10% menos)</button>':'';
  modal0('<h2>'+p.i+' '+esc(p.n)+'</h2><p>Paquete de 8 guiños animados y 8 emoticones, tuyo para siempre.</p><p style="font-size:20px;margin:6px 0"><b>Total: '+pesos(PAQ_PESOS)+'</b></p>'+
+  (jcan?'<p class="suave peq" style="margin:2px 0">Tienes '+num(jg(u).c)+' SkyCoins: puedes usar 200 y pagar un 10% menos.</p>':'')+
   '<div class="aviso az peq">🛡 '+(play?'Pagas con Google Play, con la forma de pago de tu cuenta de Google.':'Pagas en la página segura de Bold (tarjeta, PSE, Nequi, Daviplata).')+' SkyFanz nunca ve los datos de tu tarjeta.</div>'+
-  '<div class="fila" style="margin-top:10px;flex-wrap:wrap"><button class="btn" onclick="'+(play?'playPagar()':'prodPagar()')+'">Pagar con '+(play?'Google Play':'Bold')+'</button><button class="btn sec" onclick="verPaq(\''+id+'\')">Volver</button></div>')}
+  '<div class="fila" style="margin-top:10px;flex-wrap:wrap"><button class="btn" onclick="'+(play?'playPagar()':'prodPagar()')+'">Pagar '+pesos(PAQ_PESOS)+' con '+(play?'Google Play':'Bold')+'</button>'+canjeBtn+'<button class="btn sec" onclick="verPaq(\''+id+'\')">Volver</button></div>')}
 if(typeof prodEntregar==='function'){const _peR=prodEntregar;prodEntregar=async function(r){if(r&&r.tipo==='paq'){await prodSync();prodBorrarPend(r.id);await prodApi('/api/bold/entregado',{id:r.id}).catch(()=>{});const p=paqDe(r.k);cerrarModal();render();toast('¡Pago aprobado! El paquete «'+(p?p.n:'')+'» ya es tuyo.');if(p)verPaq(p.id);return}return _peR.apply(this,arguments)}}
 function guino(k){const g=GUIk(k),c=chatActual(),o=puedeFx(c,'guiños');if(!g||!o)return;
  if(pref(o).guinos===false)return toast(o.nombre+' tiene los guiños desactivados. Puedes escribirle un mensaje.');
