@@ -136,6 +136,25 @@ if(typeof vConfig==='function'){const _vcV=vConfig;vConfig=function(){const h=_v
     '<li onclick="skyEquipos()" style="cursor:pointer"><div><b>Equipos con tu sesión</b><span>Mira dónde está abierta tu cuenta y ciérrala en los que no reconozcas.</span></div></li></ul>';
   const i=h.indexOf('<div class="cfgtit">');return i<0?h+blq:h.slice(0,i)+blq+h.slice(i)}}
 
+/* «Cambiar de perfil»: elegir entre la cuenta propia y las cuentas que administra (antes cerraba la sesión) */
+function cambiarPerfil(){
+  let prev=null;try{prev=localStorage.getItem('sng_red_tok_yo')}catch(e){}
+  const l=(typeof misCuentasOf==='function'?misCuentasOf():[]);
+  const fila=(u,acc,sub)=>'<button class="vqEquipo" style="width:100%;text-align:left;background:none;color:inherit;font:inherit;cursor:pointer" onclick="'+acc+'">'+(typeof avatar==='function'?avatar(u,40):'')+'<div class="vqTx"><b>'+esc(u.nombre||'')+'</b><small>@'+esc(u.u||'')+(sub?' · '+sub:'')+'</small></div></button>';
+  const actual=yo();
+  let h='<h2>Cambiar de perfil</h2>';
+  h+='<div class="vqEquipo" style="border-color:rgba(74,155,232,.7)">'+(typeof avatar==='function'?avatar(actual,40):'')+'<div class="vqTx"><b>'+esc(actual.nombre||'')+'</b><small>@'+esc(actual.u||'')+' · estás usando esta</small></div></div>';
+  if(prev){let id=null;try{id=localStorage.getItem('sng_red_yo_id')}catch(e){}const p=id&&typeof U==='function'?U(id):null;
+    h+=fila(p||{nombre:'Mi cuenta personal',u:''},'cerrarModal();volverMiCuenta()','tu cuenta personal')}
+  l.forEach(u=>{h+=fila(u,"cerrarModal();usarCuenta('"+String(u.id).replace(/[^a-zA-Z0-9_-]/g,'')+"')",'cuenta que administras')});
+  if(!prev&&!l.length)h+='<p class="suave">No administras otras cuentas.</p>';
+  h+='<div class="fila" style="margin-top:14px"><button class="btn sec" onclick="cerrarModal();pedirSalir()">Cerrar sesión</button><button class="btn" onclick="cerrarModal()">Listo</button></div>';
+  modal(h);
+}
+window.cambiarPerfil=cambiarPerfil;
+function arreglarBoton(){document.querySelectorAll('.rail button[onclick="pedirSalir()"]').forEach(b=>b.setAttribute('onclick','cambiarPerfil()'))}
+new MutationObserver(arreglarBoton).observe(document.documentElement,{childList:true,subtree:true});
+
 /* Si el celular abrió el enlace del QR con su cámara */
 function revisarEnlace(){const id=new URLSearchParams(location.search).get('vincular');if(!id)return;
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
