@@ -735,7 +735,7 @@ const SELLO='<span class="sello" title="Cuenta verificada" role="img" aria-label
 /* ================= Utilidades ================= */
 const $=s=>document.querySelector(s);
 const escU=s=>{s=String(s??'');return /^\s*(javascript|vbscript|data:text)/i.test(s)||/["'<>`\s()]/.test(s.replace(/^data:[^,]*,/,''))&&!/^(blob:|data:)/.test(s)?'':esc(s)},esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Math.random().toString(36).slice(2,9);
+const uid=()=>{try{const a=new Uint8Array(14);crypto.getRandomValues(a);return Array.from(a,x=>(x%36).toString(36)).join('')}catch(e){return Math.random().toString(36).slice(2,11)+Math.random().toString(36).slice(2,11)}};
 const ahora=()=>new Date().toISOString();
 const haceH=h=>new Date(Date.now()-h*36e5).toISOString();
 const enDias=d=>new Date(Date.now()+d*864e5).toISOString();
@@ -791,7 +791,7 @@ function semilla(){
   {id:'p12',autor:'vale',txt:'',lienzo:{fondo:'#E0A21A',txt:'Desde Ciudad de México:\n¡hola, SkyFanz! 🇲🇽'},f:haceH(4),me:['diego','laura','carlos'],re:[],gu:[],cm:[]},
   {id:'p2',autor:'carlos',txt:'Hoy cumplo seis meses trabajando como auxiliar de clínica veterinaria. Todo empezó con la práctica. Gracias a la profe Martha por la paciencia con las vacunas.',com:'c-poli',f:haceH(5),me:['laura','andres','poliandes','esperanza'],re:[],gu:['laura'],cm:[]},
   {id:'p3',autor:'daniela',txt:'Si su negocio vive entre papeles, le organizo el archivo y la facturación por semanas. Primer diagnóstico sin costo. #Emprendimiento',com:'c-emp',f:haceH(9),me:['laura'],re:[],gu:[],cm:[]},
-  {id:'p4',autor:'reina',txt:'Taller gratuito para familias: cómo acompañar en casa a niños con autismo. Cupos limitados.',evento:{dia:enDias(9),lugar:'Calle 22 No. 18-18, Santa Marta',titulo:'Taller para familias: autismo en casa',van:['laura']},f:haceH(14),me:['laura','pastor'],re:['laura'],gu:[],cm:[]},
+  {id:'p4',autor:'reina',txt:'Taller gratuito para familias: cómo acompañar en casa a niños con autismo. Cupos limitados.',evento:{dia:enDias(9),lugar:'Centro cultural de la ciudad',titulo:'Taller para familias: autismo en casa',van:['laura']},f:haceH(14),me:['laura','pastor'],re:['laura'],gu:[],cm:[]},
   {id:'p5',autor:'pastor',txt:'',lienzo:{fondo:'#1E3A4C',txt:'«Mejores son dos que uno»\nEclesiastés 4:9'},com:'c-fe',f:haceH(20),me:['carlos'],re:[],gu:[],cm:[]},
   {id:'p6',autor:'esperanza',txt:'Buscamos asesor(a) de mostrador agropecuario. Si estudió clínica veterinaria, esta es para usted. #Empleo',oferta:'o2',f:haceH(26),me:['carlos','andres'],re:['carlos'],gu:['andres'],cm:[]},
   {id:'p7',autor:'andres',txt:'¿Alguien sabe dónde hacen jornadas de vacunación para gatos en Ciénaga este mes?',f:haceH(30),me:[],re:[],gu:[],cm:[{id:'k3',a:'carlos',t:'Pregunte en la alcaldía, el año pasado hicieron una en diciembre.',f:haceH(29)}]},
