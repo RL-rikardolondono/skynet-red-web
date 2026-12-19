@@ -3959,6 +3959,19 @@ function filaNotas(){const vivas=(S.H||[]).filter(h=>Date.now()-new Date(h.f)<86
    if(e){clearInterval(t);try{verPerfil(e[0]);render()}catch(er){}}
    else if(n>40){clearInterval(t);toast('No encontramos a @'+un+'.')}}
  },500)})();
+/* v102 · Enlace directo a una comunidad: skyfanz.com/?com=<id> (19 dic 2026, portal de egresados POLIANDES).
+   Si la persona aún no ha entrado, se guarda y al entrar o registrarse la lleva a la comunidad. */
+(function(){
+ try{const q=new URLSearchParams(location.search).get('com');
+  if(q&&/^[\w-]{2,40}$/.test(q)){sessionStorage.setItem('sk_com',q);const u=new URL(location.href);u.searchParams.delete('com');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
+ let n=0,k=0,av=false;const t=setInterval(()=>{let c=null;try{c=sessionStorage.getItem('sk_com')}catch(e){}
+  if(!c||++n>7200)return clearInterval(t);
+  if(typeof S==='undefined')return;
+  if(!S.me||!S.U||!S.U[S.me]){if(!av&&n>6&&typeof toast==='function'){av=true;toast('Entre o cree su cuenta gratis y lo llevamos directo a la comunidad.')}return}
+  const x=(S.C||[]).find(z=>z.id===c);
+  if(x){clearInterval(t);try{sessionStorage.removeItem('sk_com')}catch(e){}try{verCom(c)}catch(e){}}
+  else if(++k>40){clearInterval(t);try{sessionStorage.removeItem('sk_com')}catch(e){}if(typeof toast==='function')toast('Esa comunidad ya no está disponible.')}
+ },500)})();
 
 /* v57 · Registro abierto para todos; premios por invitación (29 nov 2026, decisión del señor):
    el invitado recibe 500 SkyCoins y la insignia «🤝 Invitado de honor»; quien invita recibe 500 por cada amigo
