@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="/silueta.js?v=1"></script>
 <script>(function(){try{if(location.hostname!=='red.skynetgenesis.com')return;if(/[?&]app=play\b/.test(location.search)||String(document.referrer).indexOf('android-app://')===0||sessionStorage.getItem('sk_play'))return;location.replace('https://skyfanz.com'+location.pathname+location.search+location.hash)}catch(e){}})()</script>
 <script>window.SKYNET_PROD=true;window.SKYNET_API="https://skynet-red.onrender.com"</script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -839,7 +840,7 @@ const pref=u=>Object.assign({},PREF0,(u&&u.pref)||{});
 function catNotif(t,ir){if(ir==='moder')return null;if(/reaccion|le gustó|les gustó/.test(t))return 'megusta';if(/comentó/.test(t))return 'coment';if(/mencionó/.test(t))return 'menc';if(/seguirte/.test(t))return 'seg';if(/Mensaje nuevo/.test(t))return 'msj';if(ir==='empleo')return 'empleo';return null}
 function notif(para,t,ir){if(para===S.me)return;const c=catNotif(t,ir),pr=pref(S.U[para]);if(c&&pr[c]===false)return;S.N.unshift({id:uid(),para,t,f:ahora(),ir:ir||'inicio',l:false});if(pr.push&&c&&window.Notification&&Notification.permission==='granted'&&para===S.me){try{new Notification('SkyFanz',{body:t})}catch(e){}}}
 function bit(t){S.BIT.unshift({f:ahora(),por:S.me,t})}
-function avatar(u,tam){u=u||{};tam=tam||46;return '<div class="hx" style="width:'+tam+'px;height:'+tam+'px;background:'+tono(u.id||u.nombre)+';font-size:'+Math.round(tam*.38)+'px">'+(u.foto?'<img alt="" src="'+escU(u.foto)+'">':esc(ini(u.nombre)))+'</div>'}
+function avatar(u,tam){u=u||{};tam=tam||46;return '<div class="hx" style="width:'+tam+'px;height:'+tam+'px;background:'+tono(u.id||u.nombre)+';font-size:'+Math.round(tam*.38)+'px">'+(u.foto?'<img alt="" src="'+escU(u.foto)+'">':window.siluetaURL&&u.tipo!=='empresa'&&u.tipo!=='institucion'?'<img alt="" src="'+siluetaURL(u.id||u.nombre,'skyfanz')+'">':esc(ini(u.nombre)))+'</div>'}
 function sancion(id){const n=Date.now();return S.SAN.find(s=>s.u===id&&!s.lev&&(s.tipo==='exp'||new Date(s.hasta)>n))}
 const esMod=()=>yo().tipo==='mod';
 function enlazar(t){return esc(t).replace(/(^|\s)#([\p{L}\d_]{2,40})/gu,(m,a,h)=>a+'<a class="tag" onclick="buscarTag(\''+h+'\')">#'+h+'</a>').replace(/(^|\s)@([a-z0-9_]{3,30})/gi,(m,a,h)=>{const u=Object.values(S.U).find(x=>x.u===h.toLowerCase());return u?a+'<a class="tag" onclick="verPerfil(\''+u.id+'\')">@'+h+'</a>':m})}
