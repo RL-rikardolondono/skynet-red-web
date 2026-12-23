@@ -10,4 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - run: curl -s -m 90 -o /dev/null -w "%{http_code}\n" https://skynet-red.onrender.com/health || true
+      - run: curl -s -m 90 -o /dev/null -w "%{http_code}\n" https://skyfanz.apps.skynetgenesis.com/health || true
