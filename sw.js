@@ -1,8 +1,11 @@
 // SKYNET · guarda la app para abrir rápido. Los datos (/api/) nunca se guardan aquí.
-const CACHE='skynet-red-v112';
+const CACHE='skynet-red-v113';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/','/silueta.js?v=1','/kondi-saluda.webp','/manifest.webmanifest','/icono-192.png','/icono-512.png'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!=='skynet-ia').map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/')||u.pathname==='/health')return;
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
+ // Fotos guardadas con la dirección del servidor anterior: se piden al servidor nuevo
+ if(u.hostname==='skynet-red.onrender.com'&&u.pathname.startsWith('/m/'))return e.respondWith(fetch('https://skyfanz.apps.skynetgenesis.com'+u.pathname+u.search,{mode:e.request.mode==='cors'?'cors':'no-cors',credentials:'omit'}));
+ if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/')||u.pathname==='/health')return;
  // El revisor de fotos con IA pesa varios MB: se descarga una sola vez y queda guardado
  if(u.pathname.startsWith('/ia/'))return e.respondWith(caches.open('skynet-ia').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(x=>{if(x.ok)c.put(e.request,x.clone());return x}))));
  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('/'))))});

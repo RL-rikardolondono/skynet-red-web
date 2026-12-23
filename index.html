@@ -3,7 +3,7 @@
 <head>
 <script src="/silueta.js?v=1"></script>
 <script>(function(){try{if(location.hostname!=='red.skynetgenesis.com')return;if(/[?&]app=play\b/.test(location.search)||String(document.referrer).indexOf('android-app://')===0||sessionStorage.getItem('sk_play'))return;location.replace('https://skyfanz.com'+location.pathname+location.search+location.hash)}catch(e){}})()</script>
-<script>window.SKYNET_PROD=true;window.SKYNET_API="https://skyfanz.apps.skynetgenesis.com"</script>
+<script>window.SKYNET_PROD=true;window.SKYNET_API="https://skyfanz.apps.skynetgenesis.com";document.addEventListener('error',function(e){var t=e.target,v='https://skynet-red.onrender.com/m/';if(t&&t.src&&String(t.src).indexOf(v)===0)t.src=t.src.replace(v,'https://skyfanz.apps.skynetgenesis.com/m/')},true)</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0B4F8A">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://skyfanz.apps.skynetgenesis.com data: blob:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
