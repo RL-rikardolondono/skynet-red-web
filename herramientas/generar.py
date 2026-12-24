@@ -8,7 +8,7 @@ from extraer import procesar, js_unescape, TIPOS
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VER = sys.argv[1] if len(sys.argv) > 1 else '114'
 src = subprocess.run(['git', '-C', REPO, 'show', 'HEAD:index.html'], capture_output=True, text=True).stdout
-SOLO_REGISTRO = 'unsafe-inline' not in src
+SOLO_REGISTRO = 'unsafe-eval' not in src
 if SOLO_REGISTRO:
     # Ya convertido: se vuelve a armar el registro desde index.html y js/*.js (tras editar la app)
     src = open(REPO + '/index.html', encoding='utf-8').read()
