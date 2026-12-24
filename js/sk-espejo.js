@@ -1,0 +1,1 @@
+(function(){try{if(location.hostname!=='red.skynetgenesis.com')return;if(/[?&]app=play\b/.test(location.search)||String(document.referrer).indexOf('android-app://')===0||sessionStorage.getItem('sk_play'))return;location.replace('https://skyfanz.com'+location.pathname+location.search+location.hash)}catch(e){}})()

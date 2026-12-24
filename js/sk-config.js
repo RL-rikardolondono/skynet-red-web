@@ -1,0 +1,1 @@
+window.SKYNET_PROD=true;window.SKYNET_API="https://skyfanz.apps.skynetgenesis.com";document.addEventListener('error',function(e){var t=e.target,v='https://skynet-red.onrender.com/m/';if(t&&t.src&&String(t.src).indexOf(v)===0)t.src=t.src.replace(v,'https://skyfanz.apps.skynetgenesis.com/m/')},true)

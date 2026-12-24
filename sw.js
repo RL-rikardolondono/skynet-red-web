@@ -1,6 +1,6 @@
 // SKYNET · guarda la app para abrir rápido. Los datos (/api/) nunca se guardan aquí.
-const CACHE='skynet-red-v113';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/','/silueta.js?v=1','/kondi-saluda.webp','/manifest.webmanifest','/icono-192.png','/icono-512.png'])));self.skipWaiting()});
+const CACHE='skynet-red-v114';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/','/js/sk-h.js?v=114','/js/sk-app.js?v=114','/silueta.js?v=1','/kondi-saluda.webp','/manifest.webmanifest','/icono-192.png','/icono-512.png'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!=='skynet-ia').map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
  // Fotos guardadas con la dirección del servidor anterior: se piden al servidor nuevo
